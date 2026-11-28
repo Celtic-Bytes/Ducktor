@@ -7,6 +7,9 @@ import Ducktor.Core
 Page {
     id: settingsPage
 
+    // Tab shown when the page is opened from another page (0: General, 1: Translation, ...).
+    property int initialTab: 0
+
     signal privacyRequested()
 
     // Escapes HTML special characters so a folder path can be shown inside a StyledText link.
@@ -30,6 +33,7 @@ Page {
         TabBar {
             id: tabs
             Layout.fillWidth: true
+            currentIndex: settingsPage.initialTab
             TabButton { text: qsTr("General") }
             TabButton { text: qsTr("Translation") }
             TabButton { text: qsTr("Speech recognition") }

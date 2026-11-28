@@ -12,6 +12,9 @@ Page {
     property bool voiceFlow: false
     readonly property bool recording: App.state === "recording"
 
+    // Asks the main window to open the settings on the tab that manages the page's model.
+    signal modelSettingsRequested(int tab)
+
     function syncCombo(box, code) {
         const index = box.indexOfValue(code)
         box.currentIndex = index >= 0 ? index : 0
@@ -304,6 +307,13 @@ Page {
             color: Theme.mutedText
             elide: Text.ElideRight
             Accessible.role: Accessible.StatusBar
+        }
+
+        ModelStatusIndicator {
+            Layout.columnSpan: 3
+            Layout.fillWidth: true
+            capability: "translation"
+            onChooseRequested: page.modelSettingsRequested(1) // Settings > Translation
         }
     }
 }

@@ -92,6 +92,7 @@
     <message><source>Paste some text and press Check to see the misspelled words here.</source><translation>Pega algún texto y pulsa Comprobar para ver las palabras mal escritas aquí.</translation></message>
     <message><source>Suggestions</source><translation>Sugerencias</translation></message>
     <message><source>Keep</source><translation>Conservar</translation></message>
+    <message><source>Spell checking uses the built-in dictionaries; no model is required.</source><translation>La corrección ortográfica usa los diccionarios integrados; no se necesita ningún modelo.</translation></message>
 </context>
 <context>
     <name>LanguageMenu</name>
@@ -165,6 +166,12 @@
     <name>ModelSection</name>
     <message><source>Model in use</source><translation>Modelo en uso</translation></message>
     <message><source>None installed</source><translation>Ninguno instalado</translation></message>
+</context>
+<context>
+    <name>ModelStatusIndicator</name>
+    <message><source>Selected model: none</source><translation>Modelo seleccionado: ninguno</translation></message>
+    <message><source>Selected model: %1</source><translation>Modelo seleccionado: %1</translation></message>
+    <message><source>Choose a model</source><translation>Elegir un modelo</translation></message>
 </context>
 <context>
     <name>ImportRow</name>

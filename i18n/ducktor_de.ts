@@ -92,6 +92,7 @@
     <message><source>Paste some text and press Check to see the misspelled words here.</source><translation>Füge einen Text ein und klicke auf Prüfen, um die falsch geschriebenen Wörter hier zu sehen.</translation></message>
     <message><source>Suggestions</source><translation>Vorschläge</translation></message>
     <message><source>Keep</source><translation>Beibehalten</translation></message>
+    <message><source>Spell checking uses the built-in dictionaries; no model is required.</source><translation>Die Rechtschreibprüfung verwendet die integrierten Wörterbücher; es ist kein Modell erforderlich.</translation></message>
 </context>
 <context>
     <name>LanguageMenu</name>
@@ -165,6 +166,12 @@
     <name>ModelSection</name>
     <message><source>Model in use</source><translation>Verwendetes Modell</translation></message>
     <message><source>None installed</source><translation>Keines installiert</translation></message>
+</context>
+<context>
+    <name>ModelStatusIndicator</name>
+    <message><source>Selected model: none</source><translation>Ausgewähltes Modell: keines</translation></message>
+    <message><source>Selected model: %1</source><translation>Ausgewähltes Modell: %1</translation></message>
+    <message><source>Choose a model</source><translation>Modell auswählen</translation></message>
 </context>
 <context>
     <name>ImportRow</name>

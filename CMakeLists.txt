@@ -66,6 +66,7 @@ qt_add_qml_module(ducktor
         qml/ImportRow.qml
         qml/ModelSection.qml
         qml/ModelCard.qml
+        qml/ModelStatusIndicator.qml
         qml/VoiceSection.qml
         qml/AboutPage.qml
         qml/AnnouncementWindow.qml)

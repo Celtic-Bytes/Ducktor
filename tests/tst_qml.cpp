@@ -64,7 +64,8 @@ bool writeDucktorModuleQmldir(const QString& moduleDir, const QString& sourceDir
     const QStringList types = {
         "Main", "Theme", "Card", "LanguageMenu", "FavoriteLanguageBox", "TranslatorPage",
         "SpellCheckPage", "SpellUnderlines", "LimitedTextArea", "SettingsPage", "ImportRow",
-        "ModelSection", "ModelCard", "VoiceSection", "AboutPage", "AnnouncementWindow"};
+        "ModelSection", "ModelCard", "ModelStatusIndicator", "VoiceSection", "AboutPage",
+        "AnnouncementWindow"};
     QString qmldir = QStringLiteral("module Ducktor\n");
     for (const QString& type : types) {
         if (type == QLatin1String("Theme"))

@@ -526,6 +526,19 @@ Page {
                 }
             }
         }
+
+        // Spell checking runs on the dictionaries bundled with Ducktor (Hunspell .aff/.dic
+        // files), not on a downloaded model: there is nothing to install or select, so the
+        // footer states that plainly instead of pointing at a model section.
+        Label {
+            Layout.columnSpan: 2
+            Layout.fillWidth: true
+            Layout.preferredHeight: implicitHeight
+            text: qsTr("Spell checking uses the built-in dictionaries; no model is required.")
+            color: Theme.mutedText
+            elide: Text.ElideRight
+            Accessible.role: Accessible.StatusBar
+        }
     }
 
     // Wavy underlines drawn over the text; attached to the text content in Component.onCompleted.

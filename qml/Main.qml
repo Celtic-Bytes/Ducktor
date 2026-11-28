@@ -233,7 +233,11 @@ ApplicationWindow {
             StackLayout {
                 anchors.fill: parent
                 currentIndex: window.currentTab === "spell" ? 1 : 0
-                TranslatorPage {}
+                TranslatorPage {
+                    onModelSettingsRequested: tab => window.openPage(settingsComponent, "settings", { initialTab: tab })
+                }
+                // The spell-check page runs on the bundled dictionaries and has no model to
+                // manage, so it does not open the settings.
                 SpellCheckPage {}
             }
         }
