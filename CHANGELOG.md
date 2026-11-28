@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased](https://github.com/Celtic-Bytes/Ducktor/compare/v0.3.1...main)
 
+### Added
+
+- Experimental translation models: Hy-MT3 1.8B and 7B (Q4_K_M) from Tencent, released November 2026 — the first Hy-MT models in the catalog to support Catalan; both are marked experimental because their quality has not been broadly reviewed yet
+- A `hymt3` sampler preset in the translation helper with the official Hy-MT3 parameters (temperature 0.7, top-p 0.6, top-k 20, repetition penalty 1.05); the existing `hymt2` and greedy presets are unchanged
+
 ## [0.3.1](https://github.com/Celtic-Bytes/Ducktor/compare/v0.3.0...v0.3.1) - 2026-11-28
 
 ### Fixed

@@ -17,6 +17,7 @@ using namespace ducktor;
 constexpr std::size_t kMaxTextBytes = 64 * 1024;
 constexpr std::size_t kChunkBytes = 1500;
 constexpr int kMaxSplitDepth = 6;
+constexpr int kMaxNewTokens = 2048;
 
 struct Options
 {
@@ -108,7 +109,7 @@ public:
 
         const int contextSize = static_cast<int>(llama_n_ctx(m_context));
         const int promptTokens = static_cast<int>(tokens.size());
-        const int maxNew = std::min(2048, std::max(128, promptTokens * 2));
+        const int maxNew = std::min(kMaxNewTokens, std::max(128, promptTokens * 2));
         if (promptTokens + maxNew > contextSize) {
             if (depth >= kMaxSplitDepth || text.size() < 64)
                 return {{}, false, "too_long"};
@@ -263,10 +264,17 @@ void handleTranslate(Translator& translator, const proto::Frame& frame)
     proto::writeText(stdout, {"RESULT", id, complete ? "1" : "0"}, output);
 }
 
-llama_sampler* createSampler(const Options& options)
+llama_sampler* createSampler(const Options& options, int n_vocab)
 {
     llama_sampler* chain = llama_sampler_chain_init(llama_sampler_chain_default_params());
     if (options.sampling == "hymt2") {
+        llama_sampler_chain_add(chain, llama_sampler_init_top_k(20));
+        llama_sampler_chain_add(chain, llama_sampler_init_top_p(0.6f, 1));
+        llama_sampler_chain_add(chain, llama_sampler_init_temp(0.7f));
+        llama_sampler_chain_add(chain, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+    } else if (options.sampling == "hymt3") {
+        // Official Hy-MT3 parameters: temperature 0.7, top-p 0.6, top-k 20, repetition penalty 1.05.
+        llama_sampler_chain_add(chain, llama_sampler_init_penalties(n_vocab, kMaxNewTokens, 1.05f, 0.0f, 0.0f));
         llama_sampler_chain_add(chain, llama_sampler_init_top_k(20));
         llama_sampler_chain_add(chain, llama_sampler_init_top_p(0.6f, 1));
         llama_sampler_chain_add(chain, llama_sampler_init_temp(0.7f));
@@ -314,7 +322,7 @@ int main(int argc, char** argv)
         return 2;
     }
 
-    llama_sampler* sampler = createSampler(options);
+    llama_sampler* sampler = createSampler(options, llama_vocab_n_tokens(llama_model_get_vocab(model)));
     Translator translator(options, model, context, sampler);
     proto::writeFrame(stdout, {"READY", "0"});
 

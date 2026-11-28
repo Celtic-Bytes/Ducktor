@@ -2,6 +2,8 @@
 #include "core/Announcement.h"
 #include "core/AppController.h"
 #include "core/AppSettings.h"
+#include "core/Languages.h"
+#include "core/Paths.h"
 #include "engines/FrameParser.h"
 #include "models/ModelCatalog.h"
 #include "models/ModelManager.h"
@@ -13,11 +15,13 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
+#include <QProcess>
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QtEndian>
 
+#include <chrono>
 #include <cmath>
 
 namespace {
@@ -212,6 +216,28 @@ private slots:
         QVERIFY(frames.isEmpty());
     }
 
+    void frameParserReassemblesSplitHeaderAndPayload()
+    {
+        // The helper tests rely on this reassembly when a frame's header and payload arrive in
+        // separate chunks; pin it with explicit split points.
+        const QByteArray frame = encodeFrame({"RESULT", "42", "1"}, "El gato está en la mesa.");
+        const int headerEnd = frame.indexOf('\n') + 1;
+        QVERIFY(headerEnd > 0);
+        FrameParser parser;
+        QList<EngineFrame> frames;
+        QVERIFY(parser.feed(frame.left(9), frames));              // part of the header
+        QVERIFY(frames.isEmpty());
+        QVERIFY(parser.feed(frame.mid(9, headerEnd - 9), frames)); // rest of the header
+        QVERIFY(frames.isEmpty());
+        QVERIFY(parser.feed(frame.mid(headerEnd, 10), frames));   // part of the payload
+        QVERIFY(frames.isEmpty());
+        QVERIFY(parser.feed(frame.mid(headerEnd + 10), frames));  // rest of the payload
+        QCOMPARE(frames.size(), 1);
+        QCOMPARE(frames[0].command(), QByteArray("RESULT"));
+        QCOMPARE(frames[0].field(1), QByteArray("42"));
+        QCOMPARE(frames[0].payload, QByteArray("El gato está en la mesa."));
+    }
+
     void bundledCatalogIsValid()
     {
         QFile file(QStringLiteral(DUCKTOR_SOURCE_DIR "/resources/models.json"));
@@ -234,6 +260,84 @@ private slots:
         QStringList warnings;
         QVERIFY(ModelCatalog::parse(json, &warnings).isEmpty());
         QCOMPARE(warnings.size(), 5);
+    }
+
+    void bundledCatalogHasExperimentalHyMt3Models()
+    {
+        QFile file(QStringLiteral(DUCKTOR_SOURCE_DIR "/resources/models.json"));
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QStringList warnings;
+        const QList<ModelInfo> models = ModelCatalog::parse(file.readAll(), &warnings);
+        QVERIFY(warnings.isEmpty());
+
+        const ModelInfo* small = nullptr;
+        const ModelInfo* big = nullptr;
+        for (const ModelInfo& info : models) {
+            if (info.id == QLatin1String("hy-mt3-1.8b-q4km"))
+                small = &info;
+            if (info.id == QLatin1String("hy-mt3-7b-q4km"))
+                big = &info;
+        }
+        QVERIFY(small);
+        QVERIFY(big);
+
+        // Both entries share the same metadata shape.
+        const ModelInfo* entries[2] = {small, big};
+        for (const ModelInfo* info : entries) {
+            QCOMPARE(info->capability, Capability::Translation);
+            QCOMPARE(info->engine, QLatin1String("llama"));
+            QVERIFY(info->experimental);
+            QVERIFY(!info->recommended);
+            QVERIFY(info->available);
+            QCOMPARE(info->released, QLatin1String("2026-11-24"));
+            QCOMPARE(info->license, QLatin1String("Apache-2.0"));
+
+            // Every catalog language must be a known app language, and Catalan must be present.
+            QCOMPARE(info->languages.size(), 22);
+            for (const QString& code : info->languages)
+                QVERIFY2(Languages::find(code) != nullptr, qPrintable(code));
+            QVERIFY(info->languages.contains(QLatin1String("ca")));
+
+            // Official Hy-MT3 sampler preset, English prompts, no thinking mode.
+            QCOMPARE(info->options.value(QLatin1String("sampling")).toString(), QLatin1String("hymt3"));
+            QCOMPARE(info->options.value(QLatin1String("promptLanguage")).toString(), QLatin1String("en"));
+            QCOMPARE(info->options.value(QLatin1String("noThink")).toBool(), false);
+            QCOMPARE(info->options.value(QLatin1String("contextSize")).toInt(), 4096);
+
+            QCOMPARE(info->files.size(), 1);
+            QVERIFY(info->files.first().url.isValid());
+            QVERIFY(!info->files.first().sha256.isEmpty());
+            QVERIFY(info->files.first().size > 0);
+        }
+
+        // Pinned LFS metadata from the Hugging Face API.
+        QCOMPARE(small->files.first().name, QLatin1String("Hy-MT3-1.8B-Q4_K_M.gguf"));
+        QCOMPARE(small->files.first().size, qint64(1348432160));
+        QCOMPARE(small->files.first().sha256,
+                 QByteArrayLiteral("bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942"));
+        QCOMPARE(big->files.first().name, QLatin1String("Hy-MT3-7B-Q4_K_M.gguf"));
+        QCOMPARE(big->files.first().size, qint64(5145531232));
+        QCOMPARE(big->files.first().sha256,
+                 QByteArrayLiteral("e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9"));
+
+        // The recommended translation model is still Index-Translate 2B.
+        for (const ModelInfo& info : models)
+            if (info.capability == Capability::Translation)
+                QCOMPARE(info.recommended, info.id == QLatin1String("index-translate-2b-q4km"));
+
+        // The Hy-MT2 entries keep their own sampler preset.
+        const ModelInfo* mt2small = nullptr;
+        const ModelInfo* mt2big = nullptr;
+        for (const ModelInfo& info : models) {
+            if (info.id == QLatin1String("hy-mt2-1.8b-q4km"))
+                mt2small = &info;
+            if (info.id == QLatin1String("hy-mt2-7b-q4km"))
+                mt2big = &info;
+        }
+        QVERIFY(mt2small);
+        QVERIFY(mt2big);
+        QCOMPARE(mt2small->options.value(QLatin1String("sampling")).toString(), QLatin1String("hymt2"));
+        QCOMPARE(mt2big->options.value(QLatin1String("sampling")).toString(), QLatin1String("hymt2"));
     }
 
     void settingsClampLimits()
@@ -352,6 +456,73 @@ private slots:
         const QVariantMap second = issues.at(1).toMap();
         QCOMPARE(second.value("word").toString(), QStringLiteral("ortografia"));
         QVERIFY(second.value("suggestions").toStringList().contains(QStringLiteral("ortografía")));
+    }
+
+    void translateHelperRunsHyMt3Preset()
+    {
+        // Full path through the translation helper with the Hy-MT3 sampler preset (repetition
+        // penalty, top-k, top-p, temperature, random dist). It only runs when the engine is
+        // part of this build (ui-only skips it) and a GGUF model is provided via
+        // DUCKTOR_TEST_MODEL. The preset samples with a random seed, so this test asserts the
+        // protocol and generation, while output language is covered by the smoke matrix.
+        const QString helper = Paths::engineExecutable(QStringLiteral("ducktor-translate"));
+        if (helper.isEmpty())
+            QSKIP("the translation engine is not built into this tree");
+        const QString model = QString::fromLocal8Bit(qgetenv("DUCKTOR_TEST_MODEL"));
+        if (model.isEmpty() || !QFileInfo(model).isReadable())
+            QSKIP("no model was provided via DUCKTOR_TEST_MODEL");
+
+        QProcess process;
+        process.start(helper, {QStringLiteral("--model"), model,
+                               QStringLiteral("--ctx"), QStringLiteral("4096"),
+                               QStringLiteral("--threads"), QStringLiteral("2"),
+                               QStringLiteral("--prompt-language"), QStringLiteral("en"),
+                               QStringLiteral("--sampling"), QStringLiteral("hymt3")});
+        QVERIFY(process.waitForStarted(10'000));
+
+        const QByteArray payload = "English\x1fSpanish\x1fThe cat is on the table.";
+        process.write(QByteArrayLiteral("TRANSLATE 1 ") + QByteArray::number(payload.size())
+                      + QByteArrayLiteral("\n") + payload + QByteArrayLiteral("QUIT 0\n"));
+
+        // FrameParser reassembles frames whose header and payload arrive in arbitrary chunks.
+        FrameParser parser;
+        QList<EngineFrame> frames;
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(120);
+        QByteArray result;
+        while (result.isEmpty()) {
+            const bool ready = process.waitForReadyRead(250);
+            if (!parser.feed(process.readAllStandardOutput(), frames)) {
+                QTest::qFail("the translation helper sent an invalid protocol frame",
+                             __FILE__, __LINE__);
+                return;
+            }
+            for (const EngineFrame& frame : frames) {
+                if (frame.command() == QLatin1String("RESULT"))
+                    result = frame.payload;
+                else if (frame.command() == QLatin1String("ERROR")) {
+                    QTest::qFail(qPrintable("helper error: " + QString::fromUtf8(frame.payload)),
+                                 __FILE__, __LINE__);
+                    return;
+                }
+            }
+            frames.clear();
+            if (std::chrono::steady_clock::now() > deadline) {
+                QTest::qFail("timed out waiting for the translation helper", __FILE__, __LINE__);
+                return;
+            }
+            if (!ready && process.state() == QProcess::NotRunning) {
+                QTest::qFail(qPrintable("the translation helper exited before answering "
+                                        "(status " + QString::number(process.exitStatus())
+                                        + ", code " + QString::number(process.exitCode()) + "): "
+                                        + QString::fromLocal8Bit(process.readAllStandardError())),
+                             __FILE__, __LINE__);
+                return;
+            }
+        }
+        QVERIFY(process.waitForFinished(10'000));
+
+        QVERIFY(!result.isEmpty());
+        QVERIFY(result != payload); // the helper must translate, not echo the request
     }
 
     void managerTracksInstalledModels()
