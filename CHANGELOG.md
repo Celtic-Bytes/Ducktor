@@ -8,8 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- Experimental translation models: Hy-MT3 1.8B and 7B (Q4_K_M) from Tencent, released November 2026 — the first Hy-MT models in the catalog to support Catalan; both are marked experimental because their quality has not been broadly reviewed yet
+- Hy-MT3 1.8B and 7B (Q4_K_M) translation models from Tencent, released November 2026 — the first Hy-MT models in the catalog to support Catalan
 - A `hymt3` sampler preset in the translation helper with the official Hy-MT3 parameters (temperature 0.7, top-p 0.6, top-k 20, repetition penalty 1.05); the existing `hymt2` and greedy presets are unchanged
+
+### Changed
+
+- Hy-MT3 7B (Q4_K_M) is now the recommended translation model; Index-Translate 2B is no longer marked as recommended
+
+### Removed
+
+- Hy-MT2 1.8B and 7B (Q4_K_M) were removed from the catalog; already installed files are kept, and a saved selection of a retired model falls back to an installed model without downloading anything
+
+### Fixed
+
+- Selecting an already-installed model with its card's "Use" button no longer left the "Model in use" selector showing the previous model
 
 ## [0.3.1](https://github.com/Celtic-Bytes/Ducktor/compare/v0.3.0...v0.3.1) - 2026-11-28
 

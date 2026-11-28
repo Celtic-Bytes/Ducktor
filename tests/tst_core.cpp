@@ -262,7 +262,7 @@ private slots:
         QCOMPARE(warnings.size(), 5);
     }
 
-    void bundledCatalogHasExperimentalHyMt3Models()
+    void bundledCatalogHasHyMt3Models()
     {
         QFile file(QStringLiteral(DUCKTOR_SOURCE_DIR "/resources/models.json"));
         QVERIFY(file.open(QIODevice::ReadOnly));
@@ -286,8 +286,6 @@ private slots:
         for (const ModelInfo* info : entries) {
             QCOMPARE(info->capability, Capability::Translation);
             QCOMPARE(info->engine, QLatin1String("llama"));
-            QVERIFY(info->experimental);
-            QVERIFY(!info->recommended);
             QVERIFY(info->available);
             QCOMPARE(info->released, QLatin1String("2026-11-24"));
             QCOMPARE(info->license, QLatin1String("Apache-2.0"));
@@ -310,6 +308,12 @@ private slots:
             QVERIFY(info->files.first().size > 0);
         }
 
+        // Neither Hy-MT3 model is experimental; the 7B model is the recommended one.
+        QVERIFY(!small->experimental);
+        QVERIFY(!small->recommended);
+        QVERIFY(!big->experimental);
+        QVERIFY(big->recommended);
+
         // Pinned LFS metadata from the Hugging Face API.
         QCOMPARE(small->files.first().name, QLatin1String("Hy-MT3-1.8B-Q4_K_M.gguf"));
         QCOMPARE(small->files.first().size, qint64(1348432160));
@@ -320,24 +324,14 @@ private slots:
         QCOMPARE(big->files.first().sha256,
                  QByteArrayLiteral("e08a5098918c6615e1a84fbe714637237bfdc832e17761bdde4bb65878eb17c9"));
 
-        // The recommended translation model is still Index-Translate 2B.
+        // The recommended translation model is Hy-MT3 7B.
         for (const ModelInfo& info : models)
             if (info.capability == Capability::Translation)
-                QCOMPARE(info.recommended, info.id == QLatin1String("index-translate-2b-q4km"));
+                QCOMPARE(info.recommended, info.id == QLatin1String("hy-mt3-7b-q4km"));
 
-        // The Hy-MT2 entries keep their own sampler preset.
-        const ModelInfo* mt2small = nullptr;
-        const ModelInfo* mt2big = nullptr;
-        for (const ModelInfo& info : models) {
-            if (info.id == QLatin1String("hy-mt2-1.8b-q4km"))
-                mt2small = &info;
-            if (info.id == QLatin1String("hy-mt2-7b-q4km"))
-                mt2big = &info;
-        }
-        QVERIFY(mt2small);
-        QVERIFY(mt2big);
-        QCOMPARE(mt2small->options.value(QLatin1String("sampling")).toString(), QLatin1String("hymt2"));
-        QCOMPARE(mt2big->options.value(QLatin1String("sampling")).toString(), QLatin1String("hymt2"));
+        // The Hy-MT2 entries were retired from the catalog.
+        for (const ModelInfo& info : models)
+            QVERIFY2(!info.id.startsWith(QLatin1String("hy-mt2")), qPrintable(info.id));
     }
 
     void settingsClampLimits()
@@ -546,6 +540,46 @@ private slots:
         models.remove(QStringLiteral("tiny-model"));
         QVERIFY(!models.isInstalled(QStringLiteral("tiny-model")));
         QCOMPARE(changed.size(), 1);
+    }
+
+    void managerFallsBackOnStaleSelection()
+    {
+        // A saved selection that is no longer in the catalog (Hy-MT2 was retired) must fall
+        // back to an installed model without downloading anything or deleting user files.
+        QTemporaryDir dir;
+        AppSettings settings(dir.filePath(QStringLiteral("s.ini")));
+        const QString userDir = dir.filePath(QStringLiteral("models"));
+        ModelManager models(&settings, dir.path(), userDir, {});
+
+        // Files installed by an older version of Ducktor: the retired model and its
+        // replacements.
+        QVERIFY(writeFile(userDir + QStringLiteral("/hy-mt2-7b-q4km/Hy-MT2-7B-Q4_K_M.gguf"), "hello"));
+        QVERIFY(writeFile(userDir + QStringLiteral("/hy-mt3-7b-q4km/Hy-MT3-7B-Q4_K_M.gguf"), "hello"));
+        QVERIFY(writeFile(userDir + QStringLiteral("/index-translate-2b-q4km/Index-Translate-2B.Q4_K_M.gguf"),
+                          "hello"));
+
+        // The previous version of Ducktor saved the now-retired model as the active one.
+        settings.setValue(QStringLiteral("models/active/translation"), QStringLiteral("hy-mt2-7b-q4km"));
+        models.loadCatalog(readTestData("stale_selection_catalog.json"));
+
+        // The stale selection resolves to the installed recommended model; nothing is
+        // downloaded or deleted because of it.
+        QVERIFY(!models.isInstalled(QStringLiteral("hy-mt2-7b-q4km")));
+        QCOMPARE(models.activeModelId(Capability::Translation), QStringLiteral("hy-mt3-7b-q4km"));
+        QCOMPARE(models.selectedModel(Capability::Translation), QStringLiteral("hy-mt3-7b-q4km"));
+        QVERIFY(!models.downloading());
+        QVERIFY(QFileInfo::exists(userDir + QStringLiteral("/hy-mt2-7b-q4km/Hy-MT2-7B-Q4_K_M.gguf")));
+
+        // Selecting another installed model still works, and the retired files stay.
+        models.selectModel(Capability::Translation, QStringLiteral("index-translate-2b-q4km"));
+        QCOMPARE(models.activeModelId(Capability::Translation), QStringLiteral("index-translate-2b-q4km"));
+        QVERIFY(QFileInfo::exists(userDir + QStringLiteral("/hy-mt2-7b-q4km/Hy-MT2-7B-Q4_K_M.gguf")));
+
+        // Restarting with the same settings and files keeps the new selection.
+        AppSettings reloaded(dir.filePath(QStringLiteral("s.ini")));
+        ModelManager restarted(&reloaded, dir.path(), userDir, {});
+        restarted.loadCatalog(readTestData("stale_selection_catalog.json"));
+        QCOMPARE(restarted.activeModelId(Capability::Translation), QStringLiteral("index-translate-2b-q4km"));
     }
 
     void managerSelectsVoiceGender()

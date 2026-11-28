@@ -46,6 +46,12 @@ ColumnLayout {
             target: Models
             function onRevisionChanged() {
                 selector.model = Models.installedModels(section.capability)
+                // Re-sync even when the installed set is unchanged (for example when the user
+                // selects an already-installed model): assigning an equal list does not emit
+                // modelChanged, so without this the selector would keep showing the previous
+                // model. syncSelector reads the current selection at apply time, so queued
+                // duplicates always converge on the most recent selection.
+                Qt.callLater(section.syncSelector)
             }
         }
     }

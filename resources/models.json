@@ -6,7 +6,6 @@
       "capability": "translation",
       "engine": "llama",
       "name": "Index-Translate 2B · Q4_K_M",
-      "recommended": true,
       "released": "2026-09-30",
       "license": "Apache-2.0",
       "licenseUrl": "https://github.com/bilibili/Index-Translate/blob/main/LICENSE",
@@ -113,61 +112,6 @@
       ]
     },
     {
-      "id": "hy-mt2-1.8b-q4km",
-      "capability": "translation",
-      "engine": "llama",
-      "name": "Hy-MT2 1.8B · Q4_K_M",
-      "experimental": true,
-      "released": "2026-05-21",
-      "license": "Apache-2.0",
-      "licenseUrl": "https://github.com/Tencent-Hunyuan/Hy-MT2/blob/main/LICENSE.txt",
-      "homepage": "https://huggingface.co/tencent/Hy-MT2-1.8B",
-      "description": {
-        "en": "Tencent translation model released in May 2026, smaller than Index-Translate. Pending validation of its prompt format with Ducktor's llama.cpp version.",
-        "es": "Modelo de traducción de Tencent publicado en mayo de 2026, más pequeño que Index-Translate. Pendiente de validar su formato de instrucciones con la versión de llama.cpp de Ducktor.",
-        "fr": "Modèle de traduction de Tencent publié en mai 2026, plus petit qu'Index-Translate. Son format d'instructions doit encore être validé avec la version de llama.cpp de Ducktor.",
-        "it": "Modello di traduzione di Tencent pubblicato a maggio 2026, più piccolo di Index-Translate. Il suo formato di istruzioni deve ancora essere convalidato con la versione di llama.cpp di Ducktor.",
-        "de": "Im Mai 2026 veröffentlichtes Übersetzungsmodell von Tencent, kleiner als Index-Translate. Sein Prompt-Format muss mit der llama.cpp-Version von Ducktor noch geprüft werden."
-      },
-      "languages": [
-        "es",
-        "en",
-        "fr",
-        "de",
-        "it",
-        "pt",
-        "nl",
-        "pl",
-        "cs",
-        "ru",
-        "uk",
-        "tr",
-        "ar",
-        "he",
-        "hi",
-        "zh",
-        "ja",
-        "ko",
-        "vi",
-        "id",
-        "th"
-      ],
-      "options": {
-        "promptLanguage": "en",
-        "noThink": false,
-        "sampling": "hymt2",
-        "contextSize": 4096
-      },
-      "files": [
-        {
-          "name": "Hy-MT2-1.8B-Q4_K_M.gguf",
-          "url": "https://huggingface.co/tencent/Hy-MT2-1.8B-GGUF/resolve/a0c709d9fac510f2c807aa3af52872340dc37a4a/Hy-MT2-1.8B-Q4_K_M.gguf",
-          "size": 1133080448,
-          "sha256": "dc5f44fcf1fa496ee7ad725982c0c8c553a4de00259b53af84c4b89fb0c06699"
-        }
-      ]
-    },
-    {
       "id": "index-translate-9b-q4km",
       "capability": "translation",
       "engine": "llama",
@@ -223,76 +167,20 @@
       ]
     },
     {
-      "id": "hy-mt2-7b-q4km",
-      "capability": "translation",
-      "engine": "llama",
-      "name": "Hy-MT2 7B · Q4_K_M",
-      "experimental": true,
-      "released": "2026-05-21",
-      "license": "Apache-2.0",
-      "licenseUrl": "https://github.com/Tencent-Hunyuan/Hy-MT2/blob/main/LICENSE.txt",
-      "homepage": "https://huggingface.co/tencent/Hy-MT2-7B",
-      "description": {
-        "en": "Larger version of Hy-MT2 with better quality than the 1.8B model. It is slower and needs about 6 GB of free memory; 16 GB computers are recommended. Its prompt format is still pending validation, like the 1.8B model.",
-        "es": "Versión más grande de Hy-MT2, con más calidad que el modelo 1.8B. Es más lento y necesita unos 6 GB de memoria libre; se recomiendan equipos de 16 GB. Su formato de instrucciones sigue pendiente de validar, igual que el del modelo 1.8B.",
-        "fr": "Version plus grande de Hy-MT2, de meilleure qualité que le modèle 1.8B. Il est plus lent et demande environ 6 Go de mémoire libre ; des ordinateurs de 16 Go sont recommandés. Son format d'instructions doit encore être validé, comme celui du modèle 1.8B.",
-        "it": "Versione più grande di Hy-MT2, di qualità superiore al modello 1.8B. È più lento e richiede circa 6 GB di memoria libera; si consigliano computer da 16 GB. Il suo formato di istruzioni deve ancora essere convalidato, come quello del modello 1.8B.",
-        "de": "Größere Version von Hy-MT2 mit besserer Qualität als das 1.8B-Modell. Sie ist langsamer und braucht etwa 6 GB freien Speicher; empfohlen werden Rechner mit 16 GB. Ihr Prompt-Format muss wie beim 1.8B-Modell noch geprüft werden."
-      },
-      "languages": [
-        "es",
-        "en",
-        "fr",
-        "de",
-        "it",
-        "pt",
-        "nl",
-        "pl",
-        "cs",
-        "ru",
-        "uk",
-        "tr",
-        "ar",
-        "he",
-        "hi",
-        "zh",
-        "ja",
-        "ko",
-        "vi",
-        "id",
-        "th"
-      ],
-      "options": {
-        "promptLanguage": "en",
-        "noThink": false,
-        "sampling": "hymt2",
-        "contextSize": 4096
-      },
-      "files": [
-        {
-          "name": "Hy-MT2-7B-Q4_K_M.gguf",
-          "url": "https://huggingface.co/tencent/Hy-MT2-7B-GGUF/resolve/ab8472660ac61fac25f1af43fac2599d52a8a775/Hy-MT2-7B-Q4_K_M.gguf",
-          "size": 4624648896,
-          "sha256": "9f96256500f3fc1ab4d64336b58f52a949a95ad7516b0c229476eef782f9f77b"
-        }
-      ]
-    },
-    {
       "id": "hy-mt3-1.8b-q4km",
       "capability": "translation",
       "engine": "llama",
       "name": "Hy-MT3 1.8B · Q4_K_M",
-      "experimental": true,
       "released": "2026-11-24",
       "license": "Apache-2.0",
       "licenseUrl": "https://github.com/Tencent-Hunyuan/Hy-MT3/blob/main/LICENSE.txt",
       "homepage": "https://huggingface.co/tencent/Hy-MT3-1.8B",
       "description": {
-        "en": "Tencent's third-generation translation model, released in November 2026. Its authors report it is more accurate and complete than Hy-MT2; it also supports Catalan for the first time in the family. Experimental: Ducktor has verified that it loads and translates correctly with its llama.cpp version, but its quality has not been broadly reviewed yet.",
-        "es": "Modelo de traducción de tercera generación de Tencent, publicado en noviembre de 2026. Sus autores publican que es más preciso y completo que Hy-MT2; además, añade el catalán a la familia. Experimental: Ducktor ha verificado que se carga y traduce correctamente con su versión de llama.cpp, pero su calidad aún no está ampliamente revisada.",
-        "fr": "Modèle de traduction de troisième génération de Tencent, publié en novembre 2026. Selon ses auteurs, il est plus précis et plus complet que Hy-MT2 ; il ajoute aussi le catalan à la famille. Expérimental : Ducktor a vérifié qu'il se charge et traduit correctement avec sa version de llama.cpp, mais sa qualité n'a pas encore été largement évaluée.",
-        "it": "Modello di traduzione di terza generazione di Tencent, pubblicato a novembre 2026. Secondo i suoi autori è più preciso e completo di Hy-MT2; aggiunge anche il catalano alla famiglia. Sperimentale: Ducktor ha verificato che si carica e traduce correttamente con la sua versione di llama.cpp, ma la sua qualità non è ancora stata ampiamente valutata.",
-        "de": "Übersetzungsmodell der dritten Generation von Tencent, im November 2026 veröffentlicht. Seine Autoren berichten, es sei genauer und vollständiger als Hy-MT2; neu unterstützt wird auch Katalanisch. Experimentell: Ducktor hat verifiziert, dass es mit seiner llama.cpp-Version geladen und korrekt übersetzt wird; seine Qualität wurde noch nicht breit bewertet."
+        "en": "Tencent's third-generation translation model, released in November 2026. Its authors report it is more accurate and complete than Hy-MT2; it also supports Catalan for the first time in the family. Ducktor has verified that it loads and translates correctly with its llama.cpp version, but its quality has not been broadly reviewed yet.",
+        "es": "Modelo de traducción de tercera generación de Tencent, publicado en noviembre de 2026. Sus autores publican que es más preciso y completo que Hy-MT2; además, añade el catalán a la familia. Ducktor ha verificado que se carga y traduce correctamente con su versión de llama.cpp, pero su calidad aún no está ampliamente revisada.",
+        "fr": "Modèle de traduction de troisième génération de Tencent, publié en novembre 2026. Selon ses auteurs, il est plus précis et plus complet que Hy-MT2 ; il ajoute aussi le catalan à la famille. Ducktor a vérifié qu'il se charge et traduit correctement avec sa version de llama.cpp, mais sa qualité n'a pas encore été largement évaluée.",
+        "it": "Modello di traduzione di terza generazione di Tencent, pubblicato a novembre 2026. Secondo i suoi autori è più preciso e completo di Hy-MT2; aggiunge anche il catalano alla famiglia. Ducktor ha verificato che si carica e traduce correttamente con la sua versione di llama.cpp, ma la sua qualità non è ancora stata ampiamente valutata.",
+        "de": "Übersetzungsmodell der dritten Generation von Tencent, im November 2026 veröffentlicht. Seine Autoren berichten, es sei genauer und vollständiger als Hy-MT2; neu unterstützt wird auch Katalanisch. Ducktor hat verifiziert, dass es mit seiner llama.cpp-Version geladen und korrekt übersetzt wird; seine Qualität wurde noch nicht breit bewertet."
       },
       "languages": [
         "es",
@@ -338,17 +226,17 @@
       "capability": "translation",
       "engine": "llama",
       "name": "Hy-MT3 7B · Q4_K_M",
-      "experimental": true,
+      "recommended": true,
       "released": "2026-11-24",
       "license": "Apache-2.0",
       "licenseUrl": "https://github.com/Tencent-Hunyuan/Hy-MT3/blob/main/LICENSE.txt",
       "homepage": "https://huggingface.co/tencent/Hy-MT3-7B",
       "description": {
-        "en": "Larger version of Hy-MT3: its authors report better quality than the 1.8B model. It is slower and needs more free memory than the 1.8B model (its download is about 5 GB); 16 GB computers are recommended. Experimental: Ducktor has verified that it loads and translates correctly with its llama.cpp version, but its quality has not been broadly reviewed yet.",
-        "es": "Versión más grande de Hy-MT3: sus autores publican mejor calidad que el modelo 1.8B. Es más lento y necesita más memoria libre que el modelo 1.8B (su descarga es de unos 5 GB); se recomiendan equipos de 16 GB. Experimental: Ducktor ha verificado que se carga y traduce correctamente con su versión de llama.cpp, pero su calidad aún no está ampliamente revisada.",
-        "fr": "Version plus grande de Hy-MT3 : ses auteurs annoncent une meilleure qualité que le modèle 1.8B. Il est plus lent et demande plus de mémoire libre que le modèle 1.8B (son téléchargement fait environ 5 Go) ; des ordinateurs de 16 Go sont recommandés. Expérimental : Ducktor a vérifié qu'il se charge et traduit correctement avec sa version de llama.cpp, mais sa qualité n'a pas encore été largement évaluée.",
-        "it": "Versione più grande di Hy-MT3: i suoi autori riportano una qualità migliore rispetto al modello 1.8B. È più lento e richiede più memoria libera del modello 1.8B (il download è di circa 5 GB); si consigliano computer da 16 GB. Sperimentale: Ducktor ha verificato che si carica e traduce correttamente con la sua versione di llama.cpp, ma la sua qualità non è ancora stata ampiamente valutata.",
-        "de": "Größere Version von Hy-MT3: Ihre Autoren berichten von besserer Qualität als beim 1.8B-Modell. Sie ist langsamer und braucht mehr freien Speicher als das 1.8B-Modell (der Download ist etwa 5 GB groß); empfohlen werden Rechner mit 16 GB. Experimentell: Ducktor hat verifiziert, dass sie mit seiner llama.cpp-Version geladen und korrekt übersetzt wird; ihre Qualität wurde noch nicht breit bewertet."
+        "en": "Larger version of Hy-MT3. It is slower and needs more free memory than the 1.8B model (its download is about 5 GB); 16 GB computers are recommended. Ducktor has verified that it loads and translates correctly with its llama.cpp version.",
+        "es": "Versión más grande de Hy-MT3. Es más lento y necesita más memoria libre que el modelo 1.8B (su descarga es de unos 5 GB); se recomiendan equipos de 16 GB. Ducktor ha verificado que se carga y traduce correctamente con su versión de llama.cpp.",
+        "fr": "Version plus grande de Hy-MT3. Il est plus lent et demande plus de mémoire libre que le modèle 1.8B (son téléchargement fait environ 5 Go) ; des ordinateurs de 16 Go sont recommandés. Ducktor a vérifié qu'il se charge et traduit correctement avec sa version de llama.cpp.",
+        "it": "Versione più grande di Hy-MT3. È più lento e richiede più memoria libera del modello 1.8B (il download è di circa 5 GB); si consigliano computer da 16 GB. Ducktor ha verificato che si carica e traduce correttamente con la sua versione di llama.cpp.",
+        "de": "Größere Version von Hy-MT3. Sie ist langsamer und braucht mehr freien Speicher als das 1.8B-Modell (der Download ist etwa 5 GB groß); empfohlen werden Rechner mit 16 GB. Ducktor hat verifiziert, dass sie mit seiner llama.cpp-Version geladen und korrekt übersetzt wird."
       },
       "languages": [
         "es",

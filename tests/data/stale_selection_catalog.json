@@ -1,0 +1,33 @@
+{
+  "models": [
+    {
+      "id": "hy-mt3-7b-q4km",
+      "capability": "translation",
+      "engine": "llama",
+      "name": "Hy-MT3 7B",
+      "recommended": true,
+      "files": [
+        {
+          "name": "Hy-MT3-7B-Q4_K_M.gguf",
+          "url": "https://huggingface.co/test/stale-selection/resolve/abc/Hy-MT3-7B-Q4_K_M.gguf",
+          "size": 5,
+          "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      ]
+    },
+    {
+      "id": "index-translate-2b-q4km",
+      "capability": "translation",
+      "engine": "llama",
+      "name": "Index-Translate 2B",
+      "files": [
+        {
+          "name": "Index-Translate-2B.Q4_K_M.gguf",
+          "url": "https://huggingface.co/test/stale-selection/resolve/abc/Index-Translate-2B.Q4_K_M.gguf",
+          "size": 5,
+          "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      ]
+    }
+  ]
+}
