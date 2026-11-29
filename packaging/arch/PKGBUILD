@@ -41,7 +41,7 @@ source=("https://github.com/Celtic-Bytes/Ducktor/archive/refs/tags/v${pkgver}.ta
 # its SHA-256 and replace the sha256sums entry (release procedure step 4 in
 # PACKAGING.md). Never bypass the check with --skipchecksums/--skipinteg or
 # drop sha256sums.
-sha256sums=('3ac78d44eaaa3ca424357f0204c365ee922eefafd1d9beabd3ce3d43d4550918')
+sha256sums=('da26159299bf754304f1a0dbff6467b024d6b7c548401cf5215a7a62ea00fd15')
 
 # The GitHub archive unpacks to a folder named after the repository, not the
 # pkgname: Ducktor-<version>, not ducktor-<version>.
